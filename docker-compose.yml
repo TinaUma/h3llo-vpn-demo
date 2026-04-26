@@ -1,0 +1,37 @@
+networks:
+  vpn-network:
+    name: vpn-network
+    driver: bridge
+
+services:
+  sing-box:
+    image: ghcr.io/sagernet/sing-box
+    networks:
+      - vpn-network
+    volumes:
+      - ./sing-box/config.json.tmpl:/tmp/config.json.tmpl:ro
+      - ./entrypoint.sh:/entrypoint.sh:ro
+    env_file:
+      - .env
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 1ED2 /proc/net/tcp6 2>/dev/null || grep -q 1ED2 /proc/net/tcp 2>/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  watcher:
+    image: alpine
+    networks:
+      - vpn-network
+    volumes:
+      - ./watcher.sh:/watcher.sh:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    env_file:
+      - .env
+    entrypoint: ["/bin/sh", "-c", "apk add --no-cache curl docker-cli && sh /watcher.sh"]
+    restart: always
+    depends_on:
+      - sing-box

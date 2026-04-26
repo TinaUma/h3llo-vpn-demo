@@ -1,0 +1,27 @@
+{
+  "inbounds": [
+    {
+      "type": "http",
+      "listen": "0.0.0.0",
+      "listen_port": 7890
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "server": "${SINGBOX_SERVER_IP}",
+      "server_port": 443,
+      "uuid": "${SINGBOX_UUID}",
+      "tls": {
+        "enabled": true,
+        "server_name": "dl.google.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": {
+          "enabled": true,
+          "public_key": "${SINGBOX_PUBLIC_KEY}",
+          "short_id": "${SINGBOX_SHORT_ID}"
+        }
+      }
+    }
+  ]
+}
